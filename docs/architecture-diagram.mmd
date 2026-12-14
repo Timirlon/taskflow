@@ -1,0 +1,42 @@
+flowchart LR
+  subgraph FE["React frontend"]
+    Shell["Providers, React Router and application shell"]
+    Auth["Authentication: session gate, login and profile menu"]
+    Projects["Projects: list, dialog and details"]
+    subgraph Tasks["Task feature"]
+      TC["TasksContainer"]
+      TP["TasksPresenter"]
+      TC -->|"typed props and callbacks"| TP
+    end
+    subgraph Dashboard["Dashboard feature"]
+      DC["DashboardContainer"]
+      DP["DashboardPresenter"]
+      DC -->|"typed statistics"| DP
+    end
+    N["NotificationHost"]
+    Shared["Shared layout, components, types and hooks"]
+    Redux["Redux store: auth and notifications"]
+    RTK["Shared RTK Query API and cache"]
+    Shell --> Auth & Projects & TC & DC & Shared
+    Projects -->|"project options and ID"| TC
+    Auth --> Redux & RTK
+    Projects --> RTK
+    TC -->|"task queries and mutations"| RTK
+    DC -->|"statistics query"| RTK
+    TC -->|"dispatch feedback"| Redux
+    Projects -->|"dispatch feedback"| Redux
+    Redux -->|"select queued message"| N
+    TP --> Shared
+    DP --> Shared
+    RTK -->|"query reducer and middleware"| Redux
+  end
+  subgraph BE["Spring Boot backend"]
+    Security["Spring Security: session and CSRF"]
+    Rest["REST controllers and DTO validation"]
+    Business["Transactional services and DTO mapping"]
+    Repository["Spring Data JPA repositories"]
+    Security --> Rest --> Business --> Repository
+  end
+  RTK <-->|"HTTP and JSON"| Security
+  RTK -->|"task mutations invalidate Tasks and Statistics"| RTK
+  Repository <-->|"SQL"| H2[("H2 file database")]
